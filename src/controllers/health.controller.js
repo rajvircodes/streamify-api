@@ -1,4 +1,4 @@
-import ApiResponse from "../utils/ApiResponse";
+import ApiResponse from "../utils/ApiResponse.js";
 
 const healthCheck = (req, res) => {
   return res.status(200).json(
