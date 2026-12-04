@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 
 import env from "./config/env.js";
 import healthRoutes from "./routes/health.routes.js";
+import errorMiddleware from "./middlewares/error.middleware.js";
 
 const app = express();
 
@@ -30,5 +31,7 @@ app.use(cookieParser());
 // API routes
 
 app.use("/api/v1/health", healthRoutes);
+// Centralized Error Handling
+app.use(errorMiddleware);
 
 export default app;
