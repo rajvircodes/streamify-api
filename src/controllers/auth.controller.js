@@ -5,7 +5,7 @@ import User from "../models/user.model.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
-
+// Register user
 const registerUser = asyncHandler(async (req, res) => {
   // 1. Get user details
 
@@ -59,4 +59,40 @@ const registerUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, { user }, "User registered successfully"));
 });
 
-export { registerUser };
+// Login user
+const loginUser = asyncHandler(async (req, res) => {
+  const { username, email, password } = req.body;
+
+  // 1. validate required fields
+  if (!email & !username || !password) {
+    throw new ApiError(400, "Email/Username and password are required");
+  }
+
+  // 2. find user with email or password
+  const loginIdentifier = (email || username).trim().toLowerCase();
+
+  const user = await User.findOne({
+    $or: [{ email: loginIdentifier }, { username: loginIdentifier }],
+  }).select("+password");
+
+  // check whether user exists
+  if (!user) {
+    throw new ApiError(401, "Invalid email/username or password");
+  }
+
+  // 4. compared entered password with hashed password
+  const isPasswordValid = await bcrypt.compare(password, user.password);
+
+  if (!isPasswordValid) {
+    throw new ApiError(401, "Invalid email/username or password");
+  }
+
+  // 5. Return successful response
+  const loggedInUser = await User.findById(user._id);
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, { user: loggedInUser }, "User login successfully"),
+    );
+});
+export { registerUser, loginUser };
