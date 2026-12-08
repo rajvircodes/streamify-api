@@ -5,6 +5,7 @@ import User from "../models/user.model.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import generateTokens from "../utils/generateTokens.js";
 // Register user
 const registerUser = asyncHandler(async (req, res) => {
   // 1. Get user details
@@ -80,6 +81,13 @@ const loginUser = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Invalid email/username or password");
   }
 
+  const { accessToken, refreshToken } = generateTokens(user._id.toString());
+
+  //store refresh token in database
+
+  user.refreshToken = refreshToken;
+  await user.save({ validateBeforeSave: false });
+
   // 4. compared entered password with hashed password
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
@@ -92,7 +100,11 @@ const loginUser = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(
-      new ApiResponse(200, { user: loggedInUser }, "User login successfully"),
+      new ApiResponse(
+        200,
+        { user: loggedInUser, refreshToken, accessToken },
+        "User login successfully",
+      ),
     );
 });
 export { registerUser, loginUser };
