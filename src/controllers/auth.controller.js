@@ -8,8 +8,6 @@ import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import generateTokens from "../utils/generateTokens.js";
 
-
-
 const registerUser = asyncHandler(async (req, res) => {
   const { fullName, username, email, password } = req.body;
 
@@ -56,9 +54,7 @@ const registerUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, { user }, "User registered successfully"));
 });
 
-
 // LOGIN USER
-
 
 const loginUser = asyncHandler(async (req, res) => {
   const { email, username, password } = req.body;
@@ -108,7 +104,6 @@ const loginUser = asyncHandler(async (req, res) => {
 });
 
 // GET CURRENT USER (PROTECTED)
-
 
 const getCurrentUser = asyncHandler(async (req, res) => {
   return res
@@ -174,6 +169,23 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
   );
 });
 
+const logoutUser = asyncHandler(async (req, res) => {
+  // Remove the stored refresh token
+  await User.findByIdAndUpdate(req.user._id, {
+    $unset: {
+      refreshToken: 1,
+    },
+  });
 
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "User logged out successfully"));
+});
 
-export { registerUser, loginUser, getCurrentUser, refreshAccessToken };
+export {
+  registerUser,
+  loginUser,
+  getCurrentUser,
+  refreshAccessToken,
+  logoutUser,
+};
