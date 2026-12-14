@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-
+import userRouter from "./routes/user.routes.js";
 import env from "./config/env.js";
 import healthRoutes from "./routes/health.routes.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
@@ -33,7 +33,7 @@ app.use(cookieParser());
 
 app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/auth", authRouter);
-
+app.use("/api/v1/users", userRouter);
 // Centralized Error Handling
 app.use(errorMiddleware);
 

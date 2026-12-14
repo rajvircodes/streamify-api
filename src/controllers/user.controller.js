@@ -4,10 +4,7 @@ import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
-// ==========================================
 // GET USER PROFILE
-// ==========================================
-
 const getUserProfile = asyncHandler(async (req, res) => {
   const { username } = req.params;
 
