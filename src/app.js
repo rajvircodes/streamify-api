@@ -6,6 +6,7 @@ import env from "./config/env.js";
 import healthRoutes from "./routes/health.routes.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 import authRouter from "./routes/auth.routes.js";
+import path from "path";
 
 const app = express();
 
@@ -28,6 +29,8 @@ app.use(
 );
 
 app.use(cookieParser());
+
+app.use("/uploads", express.static(path.resolve("uploads")));
 
 // API routes
 
