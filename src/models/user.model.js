@@ -7,32 +7,44 @@ const userSchema = new mongoose.Schema(
       required: [true, "Full name is required"],
       trim: true,
     },
+
     username: {
       type: String,
-      required: [true, "username is required"],
-      trim: true,
+      required: [true, "Username is required"],
       unique: true,
-      index: true,
       lowercase: true,
+      trim: true,
+      index: true,
     },
+
     email: {
       type: String,
-      required: [true, "username is required"],
-      trim: true,
+      required: [true, "Email is required"],
       unique: true,
-      index: true,
       lowercase: true,
+      trim: true,
+      index: true,
     },
+
     password: {
       type: String,
       required: [true, "Password is required"],
-      minlength: [8, "password  must be at least 8 characters"],
+      minlength: [8, "Password must be at least 8 characters"],
       select: false,
     },
+
+    description: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: [1000, "Channel description cannot exceed 1000 characters"],
+    },
+
     avatar: {
       type: String,
       default: "",
     },
+
     coverImage: {
       type: String,
       default: "",
@@ -48,13 +60,10 @@ const userSchema = new mongoose.Schema(
   },
 );
 
-// Remove sensitive fields when converting document to JSON
-
 userSchema.set("toJSON", {
   transform: (document, returnedObject) => {
     delete returnedObject.password;
     delete returnedObject.refreshToken;
-
     return returnedObject;
   },
 });
