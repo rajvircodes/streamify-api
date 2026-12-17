@@ -13,6 +13,8 @@ const storage = multer.diskStorage({
       folder = "avatars";
     } else if (file.fieldname === "coverImage") {
       folder = "covers";
+    } else if (file.fieldname === "video") {
+      folder = "videos";
     } else {
       return callback(new Error("Invalid upload field"));
     }
@@ -26,14 +28,13 @@ const storage = multer.diskStorage({
 
   filename: (req, file, callback) => {
     const extension = path.extname(file.originalname).toLowerCase();
-
     const filename = `${randomUUID()}${extension}`;
 
     callback(null, filename);
   },
 });
 
-const fileFilter = (req, file, callback) => {
+const imageFileFilter = (req, file, callback) => {
   const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp"];
 
   if (!allowedMimeTypes.includes(file.mimetype)) {
@@ -43,14 +44,36 @@ const fileFilter = (req, file, callback) => {
   callback(null, true);
 };
 
-const upload = multer({
+const videoFileFilter = (req, file, callback) => {
+  const allowedMimeTypes = ["video/mp4", "video/webm", "video/ogg"];
+
+  if (!allowedMimeTypes.includes(file.mimetype)) {
+    return callback(new Error("Only MP4, WebM and OGG videos are allowed"));
+  }
+
+  callback(null, true);
+};
+
+// Image upload configuration
+const imageUpload = multer({
   storage,
-  fileFilter,
+  fileFilter: imageFileFilter,
   limits: {
     fileSize: 5 * 1024 * 1024,
   },
 });
 
-export const uploadAvatar = upload.single("avatar");
+// Video upload configuration
+const videoUpload = multer({
+  storage,
+  fileFilter: videoFileFilter,
+  limits: {
+    fileSize: 100 * 1024 * 1024,
+  },
+});
 
-export const uploadCoverImage = upload.single("coverImage");
+export const uploadAvatar = imageUpload.single("avatar");
+
+export const uploadCoverImage = imageUpload.single("coverImage");
+
+export const uploadVideo = videoUpload.single("video");
