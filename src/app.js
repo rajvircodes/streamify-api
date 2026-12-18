@@ -6,6 +6,7 @@ import env from "./config/env.js";
 import healthRoutes from "./routes/health.routes.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 import authRouter from "./routes/auth.routes.js";
+import videoRouter from "./routes/video.routes.js";
 import path from "path";
 
 const app = express();
@@ -37,6 +38,7 @@ app.use("/uploads", express.static(path.resolve("uploads")));
 app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", userRouter);
+app.use("/api/v1/videos", videoRouter);
 // Centralized Error Handling
 app.use(errorMiddleware);
 
