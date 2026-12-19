@@ -1,4 +1,5 @@
 import fs from "fs/promises";
+import mongoose from "mongoose";
 
 import Video from "../models/video.model.js";
 import ApiError from "../utils/ApiError.js";
@@ -6,29 +7,25 @@ import ApiResponse from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 // CREATE VIDEO
+
 const createVideo = asyncHandler(async (req, res) => {
   const { title, description, visibility } = req.body;
 
-  // Validate title
   if (!title || typeof title !== "string" || title.trim() === "") {
     throw new ApiError(400, "Video title is required");
   }
 
-  // Validate description
   if (description !== undefined && typeof description !== "string") {
     throw new ApiError(400, "Description must be a string");
   }
 
-  // Validate visibility
   const allowedVisibility = ["public", "unlisted", "private"];
-
   const videoVisibility = visibility || "public";
 
   if (!allowedVisibility.includes(videoVisibility)) {
     throw new ApiError(400, "Invalid video visibility");
   }
 
-  // Validate uploaded file
   if (!req.file) {
     throw new ApiError(400, "Video file is required");
   }
@@ -44,9 +41,7 @@ const createVideo = asyncHandler(async (req, res) => {
       owner: req.user._id,
     });
   } catch (error) {
-    // Remove uploaded file if database creation fails
     await fs.unlink(req.file.path).catch(() => {});
-
     throw error;
   }
 
@@ -55,4 +50,38 @@ const createVideo = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, { video }, "Video uploaded successfully"));
 });
 
-export { createVideo };
+// ==========================================
+// GET VIDEO BY ID
+// ==========================================
+
+const getVideoById = asyncHandler(async (req, res) => {
+  const { videoId } = req.params;
+
+  // Validate MongoDB ObjectId
+  if (!mongoose.isValidObjectId(videoId)) {
+    throw new ApiError(400, "Invalid video ID");
+  }
+
+  const video = await Video.findById(videoId).populate(
+    "owner",
+    "fullName username avatar",
+  );
+
+  if (!video) {
+    throw new ApiError(404, "Video not found");
+  }
+
+  // Only published public and unlisted videos
+  // are accessible through this public endpoint.
+  if (!video.isPublished || video.visibility === "private") {
+    throw new ApiError(404, "Video not found");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, { video }, "Video details fetched successfully"),
+    );
+});
+
+export { createVideo, getVideoById };
